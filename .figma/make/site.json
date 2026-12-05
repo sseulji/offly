@@ -1,5 +1,9 @@
 {
-  "description": "Create new GitHub repositories and push code to them, helping developers quickly publish and manage their projects.",
+  "title": "OFFLY",
+  "description": "하루의 끝을 돌보는 OFFLY 바미 인터랙션 프로토타입",
+  "icons": {
+    "icon": "/favicon.png"
+  },
   "robots": {
     "index": false
   },
