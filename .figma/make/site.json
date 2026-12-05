@@ -1,1 +1,10 @@
-{}
+{
+  "description": "Create new GitHub repositories and push code to them, helping developers quickly publish and manage their projects.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
