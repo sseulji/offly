@@ -1,11 +1,16 @@
 {
-  "name": "figma-make-app",
+  "name": "offly",
   "private": true,
   "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:watch": "vite build apps/watch-bami --outDir ../../dist/watch-bami --emptyOutDir",
+    "build:sleep-mate": "vite build apps/bami-sleep-mate --outDir ../../dist/bami-sleep-mate --emptyOutDir",
+    "build:apps": "pnpm build:watch && pnpm build:sleep-mate",
+    "dev:watch": "vite apps/watch-bami",
+    "dev:sleep-mate": "vite apps/bami-sleep-mate",
     "preview": "vite preview",
     "format": "oxfmt"
   },
