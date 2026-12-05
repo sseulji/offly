@@ -21,6 +21,7 @@ export default defineConfig(({ mode }) => {
     plugins: [
 react(),
       tailwindcss(),
+      offlyPrototypePages(),
       figmaSiteConfiguration(siteConfiguration),
       figmaPublicDirSync(),
       figmaErrorOverlayReplay(),
@@ -49,6 +50,41 @@ react(),
     },
   }
 })
+
+const offlyPrototypeRoutes = {
+  '/apps/watch-bami': 'apps/watch-bami/index.html',
+  '/apps/bami-sleep-mate': 'apps/bami-sleep-mate/index.html',
+} as const
+
+/** Serves and bundles the standalone prototypes without falling back to the React app. */
+function offlyPrototypePages(): Plugin {
+  return {
+    name: 'offly-prototype-pages',
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        if (req.method !== 'GET' && req.method !== 'HEAD') return next()
+
+        const pathname = req.url?.split('?')[0]?.replace(/\/+$/, '') || '/'
+        const sourcePath = offlyPrototypeRoutes[pathname as keyof typeof offlyPrototypeRoutes]
+        if (!sourcePath) return next()
+
+        const html = fs.readFileSync(path.resolve(__dirname, sourcePath), 'utf8')
+        res.statusCode = 200
+        res.setHeader('Content-Type', 'text/html; charset=utf-8')
+        res.end(req.method === 'HEAD' ? undefined : html)
+      })
+    },
+    generateBundle() {
+      for (const sourcePath of Object.values(offlyPrototypeRoutes)) {
+        this.emitFile({
+          type: 'asset',
+          fileName: sourcePath,
+          source: fs.readFileSync(path.resolve(__dirname, sourcePath), 'utf8'),
+        })
+      }
+    },
+  }
+}
 
 type FigmaSiteConfiguration = {
   title?: string
