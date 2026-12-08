@@ -264,9 +264,13 @@ body{overflow-x:auto}
 .nagdots{display:inline-flex;gap:3px}
 .nagdots i{width:11px;height:11px;border-radius:50%;border:1.5px solid currentColor}
 .nagdots i.on{background:currentColor}
-.home__icons{display:flex;gap:8px;flex:none}
-.home__icons button{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;font-size:22px;background:linear-gradient(145deg,rgba(255,255,255,.24),rgba(255,255,255,.08));box-shadow:inset 0 0 0 1px rgba(255,255,255,.24),0 6px 16px rgba(0,0,0,.24);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:transform .35s cubic-bezier(.3,1.9,.5,1)}
+.home__icons{display:flex;gap:6px;flex:none}
+.home__icons button{width:42px;height:42px;display:grid;place-items:center;border-radius:50%;font-size:22px;background:linear-gradient(145deg,rgba(255,255,255,.24),rgba(255,255,255,.08));box-shadow:inset 0 0 0 1px rgba(255,255,255,.24),0 6px 16px rgba(0,0,0,.24);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:transform .35s cubic-bezier(.3,1.9,.5,1)}
 .home__icons button:active{transform:scale(.86)}
+/* 소리가 나는 동안에는 음표 버튼에 작은 불이 켜진다 */
+.hnote{position:relative}
+.hnote::after{content:"";position:absolute;right:9px;top:9px;width:7px;height:7px;border-radius:50%;background:#8FE3B0;box-shadow:0 0 0 2px rgba(20,14,44,.5),0 0 8px #8FE3B0;opacity:0;transform:scale(.4);transition:opacity .3s,transform .4s cubic-bezier(.3,1.8,.5,1)}
+.hnote.live::after{opacity:1;transform:none}
 .t-light .home__icons button{background:linear-gradient(145deg,#fff,rgba(255,255,255,.62));box-shadow:inset 0 0 0 1px rgba(42,33,64,.1),0 6px 16px rgba(170,100,60,.2)}
 .home__clock{font:700 64px/1.05 var(--display);font-variant-numeric:tabular-nums;margin-top:2px;transition:opacity .6s}
 .phone[data-phase=night] .home__clock{opacity:.35}
@@ -321,6 +325,8 @@ body{overflow-x:auto}
   .sf .sf__q{font-size:22px}
   .snd .snd__hero .vinyl{width:150px}
   .drift .np h3{font-size:26px}
+  .drift__vinyl .vinyl{width:160px}
+  .drift .drift__vinyl{top:13%}
 }
 </style>
     <section class="home" id="home" hidden>
@@ -328,6 +334,7 @@ body{overflow-x:auto}
         <div class="home__date" id="hDate"></div>
         <div class="home__icons">
           <button data-act="open" data-arg="weekly" aria-label="주간 리포트"><span class="ic" id="icBars"></span></button>
+          <button class="hnote" id="hNote" data-act="nowPlaying" data-snd-live aria-label="최근에 들은 소리"><span class="ic" id="icNote"></span></button>
           <button data-act="open" data-arg="settings" aria-label="설정"><span class="ic" id="icSliders"></span></button>
         </div>
       </header>
@@ -569,14 +576,23 @@ button.cl__t:active .ck{transform:scale(.86)}
 @keyframes fadeIn{from{opacity:0}}
 .snd>*:not(.snd__bg){position:relative}
 /* 잠드는 화면: 고른 곡의 사진이 화면 가득 깔린다 */
-.layer--drift .layer__box{padding:0;background:#070916;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;transform:none;transition:opacity 1.1s ease}
+.layer--drift .layer__box{padding:0;background:#070916;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;transform:none;transition:opacity 1.1s ease,transform .6s cubic-bezier(.32,.72,0,1);touch-action:none}
+/* 음표 버튼으로 열면 아래에서 올라오고, 내릴 때는 언제나 아래로 내려간다 */
+.layer--drift.up .layer__box{opacity:1;transform:translateY(100%)}
+.layer--drift.up.on .layer__box{transform:none}
+.layer--drift.down .layer__box{opacity:1;transform:translateY(103%);transition:transform .5s cubic-bezier(.45,0,.85,.35)}
+.layer--drift.down .layer__dim{transition:opacity .5s}
+.drift.dragging{transition:none!important}
 .drift__photo{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .drift__photo i{position:absolute;inset:-4%;background-size:cover;background-repeat:no-repeat;opacity:0;transition:opacity 1.4s ease;animation:npdrift 38s ease-in-out infinite alternate;animation-play-state:paused}
 .drift__photo i.on{opacity:1}
 .drift__photo.live i{animation-play-state:running}
 .drift__photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,8,20,.36) 0,rgba(5,8,20,.04) 22%,rgba(5,8,20,.06) 50%,rgba(5,8,20,.5) 66%,rgba(6,8,22,.84) 82%,rgba(7,9,22,.95) 100%)}
 @keyframes npdrift{from{transform:scale(1) translate3d(-1.5%,0,0)}to{transform:scale(1.09) translate3d(1.5%,-1%,0)}}
-.drift>*:not(.drift__photo){position:relative}
+.drift>*:not(.drift__photo):not(.drift__glow){position:relative}
+.drift__glow{position:absolute;inset:0;pointer-events:none;background:radial-gradient(80% 44% at 50% 30%,color-mix(in srgb,var(--c1) 44%,transparent),transparent 100%),radial-gradient(70% 40% at 86% 94%,color-mix(in srgb,var(--c2) 20%,transparent),transparent 100%),linear-gradient(180deg,#0B0920,#141040);transition:background .8s}
+.drift .drift__vinyl{position:absolute;left:0;right:0;top:17%;display:grid;place-items:center;pointer-events:none}
+.drift__vinyl .vinyl{width:214px;animation:pop .6s cubic-bezier(.3,1.5,.5,1)}
 .drift__top{display:flex;align-items:center;justify-content:space-between;padding:46px 20px 0}
 .drift__top .iconbtn{color:#fff;background:rgba(10,10,30,.36);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .drift .drift__hi{position:absolute;left:0;right:0;top:26%;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;pointer-events:none;color:#fff;text-shadow:0 2px 22px rgba(0,0,0,.6);animation:drifthi 7s ease forwards}
@@ -880,6 +896,7 @@ const toS = m => mod(m - 720), toM = s => mod(s + 720);
 
 const I = {
   bars: '<svg viewBox="0 0 24 24"><path d="M6 20v-8M12 20V5M18 20v-6"/></svg>',
+  note: '<svg viewBox="0 0 24 24"><path d="M9.500 17.500V6l9-2v11.500"/><circle cx="7" cy="17.500" r="2.500"/><circle cx="16" cy="15.500" r="2.500"/></svg>',
   sliders: '<svg viewBox="0 0 24 24"><path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="2.4"/><circle cx="8" cy="16" r="2.4"/></svg>',
   mic: '<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21"/></svg>',
   x: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
@@ -1098,7 +1115,7 @@ function banner() {
 }
 
 /* ═══════════ 6. 홈 ═══════════ */
-$('#icBars').innerHTML = I.bars; $('#icSliders').innerHTML = I.sliders; $('#icUp').innerHTML = I.chev;
+$('#icBars').innerHTML = I.bars; $('#icNote').innerHTML = I.note; $('#icSliders').innerHTML = I.sliders; $('#icUp').innerHTML = I.chev;
 const homeRing = new Ring($('#homeRing'), { onDrag: (h, m) => { dragPlan(h, m); renderHome(); Layers.redraw('plan'); }, onEnd: () => { save(); const p = planParts(); toast(`할 일 ${durK(p.work)} · 나의 시간 ${durK(p.me)} · 준비 ${durK(p.prep)}`); } });
 homeRing.core.insertAdjacentHTML('beforeend', `<span class="zz" id="hZz" hidden>z<small>z</small></span>`);
 homeRing.host.insertAdjacentHTML('beforeend', `<span class="think" id="think" aria-hidden="true"></span><div class="bamihit" id="bamiHit" role="button" tabindex="0" aria-label="바미. 짧게 누르면 반응하고 길게 누르면 맡기기"><span class="holdring"></span></div>`);
@@ -1369,7 +1386,7 @@ function tick(t) {
     if (R.sf >= end) { setTime(end); R.play = null; renderDemo(); }
     else if (Math.floor(R.sf) !== R.s) { const keep = R.sf; setTime(Math.floor(R.sf)); R.sf = keep; }
   }
-  if (R.sound.playing && R.sound.timer !== 'fade') { R.sound.left -= (t - lastT) / 1000; if (R.sound.left <= 0) { playSound(false); actions.driftDown(); } else { const el = $('#sndLeft'); if (el) el.textContent = leftText(el.dataset.np); } }
+  if (R.sound.playing && R.sound.timer !== 'fade') { R.sound.left -= (t - lastT) / 1000; if (R.sound.left <= 0) { playSound(false); if (R.driftMode !== 'play') actions.driftDown(); } else { const el = $('#sndLeft'); if (el) el.textContent = leftText(el.dataset.np); } }
   npPaint();
   lastT = t; requestAnimationFrame(tick);
 }
@@ -1598,12 +1615,32 @@ const L = {
 
   /* L4-2 잠드는 화면: 사진이 있는 곡을 틀고 잠들면 뜬다. 내리면 밤이 흐르기 시작한다 */
   drift: { kind: 'full', label: '잠드는 화면', cls: 'layer--drift', box: 'drift t-dark', out: 1150, html() {
-    const tr = curTrack();
-    return `<div class="drift__photo ${R.sound.playing ? 'live' : ''}" id="driftPhoto" data-snd-live><i class="ph-${tr.id} on" data-id="${tr.id}"></i></div>
+    const tr = curTrack(), sleep = R.driftMode !== 'play';
+    return `<div class="drift__glow"></div><div class="drift__photo ${R.sound.playing ? 'live' : ''}" id="driftPhoto" data-snd-live>${tr.img ? `<i class="ph-${tr.id} on" data-id="${tr.id}"></i>` : ''}</div>
       <div class="drift__top"><button class="iconbtn" data-act="driftDown" aria-label="화면 내리기">${ic('down')}</button>${npSpk()}</div>
-      <div class="drift__hi"><b>잘 자, ${esc(S.name)}</b><span>${fmt(R.nap != null ? toM(R.nap) : S.wake)}에 깨울게</span></div>
+      <div class="drift__vinyl" id="driftVinyl">${tr.img ? '' : vinyl(tr)}</div>
+      ${sleep ? `<div class="drift__hi"><b>잘 자, ${esc(S.name)}</b><span>${fmt(R.nap != null ? toM(R.nap) : S.wake)}에 깨울게</span></div>` : ''}
       <div class="drift__info" id="driftInfo">${driftInfo()}</div>`;
-  }, bind() { npPaint(true); }, close(item, silent) { if (!silent) nightRoll(); } },
+  }, bind(item) {
+    const tr = curTrack(), box = item.box; box.style.setProperty('--c1', tr.c1); box.style.setProperty('--c2', tr.c2); npPaint(true);
+    if (item.bound) return; item.bound = true;
+    if (R.driftMode === 'play') item.el.classList.add('up');
+    /* 화면을 손가락으로 끌어내려도 내려간다. 조금만 끌다 놓으면 제자리로 */
+    let g = null;
+    box.addEventListener('pointerdown', e => { if (e.button > 0 || e.target.closest('button,#npWave')) return; g = { x: e.clientX, y: e.clientY, t: performance.now(), dy: 0, on: false, id: e.pointerId }; });
+    box.addEventListener('pointermove', e => {
+      if (!g || e.pointerId !== g.id) return; const dx = e.clientX - g.x, dy = e.clientY - g.y;
+      if (!g.on) { if (dy > 10 && dy > Math.abs(dx) * 1.2) { g.on = true; box.classList.add('dragging'); try { box.setPointerCapture(g.id); } catch (err) {} } else if (Math.abs(dx) > 14 || dy < -14) { g = null; return; } else return; }
+      g.dy = Math.max(0, dy); box.style.transform = `translateY(${g.dy}px)`;
+    });
+    const end = e => {
+      if (!g || (e.pointerId !== undefined && e.pointerId !== g.id)) return; const { on, dy, t } = g; g = null; if (!on) return;
+      const far = e.type !== 'pointercancel' && (dy > box.clientHeight * .2 || dy / Math.max(1, performance.now() - t) > .6);
+      box.classList.remove('dragging'); box.style.transform = ''; if (far) actions.driftDown();
+    };
+    box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
+  },
+  close(item, silent) { const sleep = R.driftMode !== 'play'; R.driftMode = null; item.el.classList.add('down'); if (!silent && sleep) nightRoll(); } },
 
   /* L8 밤 작업: 바미의 체크리스트 */
   night: { kind: 'sheet', label: '밤 작업', cls: 'sheet--night t-dark', html() {
@@ -1836,9 +1873,9 @@ function sndHero() { const tr = curTrack(); return `${vinyl(tr)}<h3>${tr.t}</h3>
 /* 잠드는 화면의 곡 정보. 사진이 있는 곡끼리만 넘겨 듣는다 */
 const PHOTO_TRACKS = () => TRACKS.filter(t => t.img);
 function driftInfo() {
-  const tr = curTrack(), no = pad(PHOTO_TRACKS().indexOf(tr) + 1);
+  const tr = curTrack(), no = pad(TRACKS.indexOf(tr) + 1);
   return `<div class="np" style="--c1:${tr.c1};--c2:${tr.c2}">
-    <p class="np__no"><span class="eq ${R.sound.playing ? 'live' : ''}" data-snd-live><i></i><i></i><i></i><i></i></span>${no} · ${tr.en}</p><h3>${tr.t}</h3><p class="mood">${tr.m}</p>
+    <p class="np__no"><span class="eq ${R.sound.playing ? 'live' : ''}" data-snd-live><i></i><i></i><i></i><i></i></span>${no} · ${tr.en || tr.s.split(' · ')[0]}</p><h3>${tr.t}</h3><p class="mood">${tr.m}</p>
     <div class="np__wave ${R.sound.playing ? 'live' : ''}" id="npWave" data-snd-live role="slider" aria-label="재생 위치">${npWave(tr)}</div>
     <div class="np__meta"><span id="sndLeft" data-np="1">${leftText(1)}</span><span>∞ 반복</span></div>
     <div class="transport"><button class="skip" data-act="driftSkip" data-arg="-1" aria-label="이전 곡">${ic('prev')}</button>${ppBtn()}<button class="skip" data-act="driftSkip" data-arg="1" aria-label="다음 곡">${ic('next')}</button></div>
@@ -1846,11 +1883,12 @@ function driftInfo() {
 }
 /* 곡을 넘기면 정보는 바로, 사진은 겹쳐서 천천히 바뀐다 */
 function driftSync() {
-  const box = $('#driftPhoto'), info = $('#driftInfo'); if (!box || !info) return; const tr = curTrack(), cur = box.lastElementChild;
-  info.innerHTML = driftInfo();
-  if (!tr.img || (cur && cur.dataset.id === tr.id)) return;
+  const box = $('#driftPhoto'), info = $('#driftInfo'); if (!box || !info) return; const tr = curTrack(), id = tr.img ? tr.id : '', cur = box.lastElementChild, root = box.closest('.drift');
+  info.innerHTML = driftInfo(); root.style.setProperty('--c1', tr.c1); root.style.setProperty('--c2', tr.c2);
+  $('#driftVinyl').innerHTML = tr.img ? '' : vinyl(tr);          /* 사진이 없는 소리는 레코드판이 대신 나온다 */
+  if ((cur && cur.classList.contains('on') ? cur.dataset.id : '') === id) return;
   [...box.children].forEach(el => { el.classList.remove('on'); setTimeout(() => el.remove(), 1600); });
-  const i = document.createElement('i'); i.className = `ph-${tr.id}`; i.dataset.id = tr.id; box.append(i); requestAnimationFrame(() => requestAnimationFrame(() => i.classList.add('on')));
+  if (id) { const i = document.createElement('i'); i.className = `ph-${id}`; i.dataset.id = id; box.append(i); requestAnimationFrame(() => requestAnimationFrame(() => i.classList.add('on'))); }
 }
 /* 잠든 뒤 밤을 빨리 감는다 (데모) */
 function nightRoll(hi = '') {
@@ -2039,7 +2077,7 @@ const Sound = {
   },
   start(id) {
     try {
-      this.stop(); const tr = TRACKS.find(t => t.id === id);
+      this.stop(); const tr = TRACKS.find(t => t.id === id); if (tr && S.lastSound !== id) { S.lastSound = id; save(); }
       if (tr && tr.src) { const a = this.el = new Audio(audioUrl(tr.src)); a._id = id; a.loop = true; a.volume = 0; const p = this.pos; this.pos = null; if (p && p.id === id && p.k > 0) a.addEventListener('loadedmetadata', () => { try { a.currentTime = p.k * a.duration; } catch (e) {} }, { once: true }); a.play().catch(() => {}); this.fade(a, R.sound.vol, 1200); return; }
       const C = this.ctx || (this.ctx = new (window.AudioContext || window.webkitAudioContext)()); C.resume();
       this.out = C.createGain(); this.out.gain.value = 0; this.out.connect(C.destination); this.out.gain.linearRampToValueAtTime(R.sound.vol, C.currentTime + 1.2);
@@ -2129,11 +2167,17 @@ const actions = {
   sleepNow() {
     R.userSlept = true; R.asleepAt = R.s; R.nap = R.mode === 'nap' ? R.s + 25 : null;
     Layers.closeAll(true); lastPhase = phase(); setTime(R.s);
-    if (R.sound.playing && curTrack().img) { Layers.open('drift'); return; }
+    if (R.sound.playing && curTrack().img) { R.driftMode = 'sleep'; Layers.open('drift'); return; }
     nightRoll('잘 자. ');
   },
   driftDown() { if (Layers.has('drift')) Layers.close(); },
-  driftSkip(d) { const P = PHOTO_TRACKS(), i = P.indexOf(curTrack()); actions.sndPick(P[mod(i + +d, P.length)].id); },
+  driftSkip(d) { const P = R.driftMode === 'play' ? TRACKS : PHOTO_TRACKS(), i = P.indexOf(curTrack()); actions.sndPick(P[mod(i + +d, P.length)].id); },
+  /* 홈의 음표 버튼: 가장 최근에 튼 소리의 재생 화면을 연다. 멈춰 있었다면 멈춘 채로 보여 준다 */
+  nowPlaying() {
+    if (Layers.has('drift')) return;
+    if (!R.sound.playing && S.lastSound && TRACKS.some(t => t.id === S.lastSound)) R.sound.id = S.lastSound;
+    R.driftMode = 'play'; Layers.open('drift');
+  },
   /* L4-1 소리 */
   sndToggle() { playSound(!R.sound.playing); },
   sndPick(id) { if (id !== R.sound.id) Sound.pos = null; R.sound.id = id; R.sound.playing = true; if (R.sound.timer !== 'fade' && R.sound.left <= 0) R.sound.left = R.sound.timer * 60; Sound.start(id); renderDemo(); sndSync(true); $('.tcard.on')?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); },
@@ -2220,7 +2264,7 @@ $('#dGo').addEventListener('click', e => {
   setTimeout(() => {
     if (g === 'talk') { R.talk.mode = 'voice'; Layers.open('talk'); }
     else if (g === 'sound') { R.sleepStep = 3; R.sfBusy = false; R.mode = R.mode || 'fast'; Layers.open('sleep'); Layers.open('sound'); }
-    else if (g === 'drift') { R.mode = R.mode || 'fast'; if (!curTrack().img) R.sound.id = 'blue'; playSound(true); actions.sleepNow(); }
+    else if (g === 'drift') { R.driftMode = 'sleep'; R.mode = R.mode || 'fast'; if (!curTrack().img) R.sound.id = 'blue'; playSound(true); actions.sleepNow(); }
     else if (g === 'month') { Layers.open('weekly'); Layers.open('month'); }
     else actions.open(g);
   }, 380);
