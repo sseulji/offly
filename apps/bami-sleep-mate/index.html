@@ -56,6 +56,13 @@ h1,h2,h3,p{margin:0;text-wrap:balance}
 .bg i[data-p=nag]{background:radial-gradient(66% 38% at 50% 47%,#C92A4C 0,transparent 100%),linear-gradient(180deg,#3A0C1E,#7A1630 50%,#6A1028)}
 .bg i[data-p=night]{background:radial-gradient(60% 34% at 50% 47%,#2C2470 0,transparent 100%),linear-gradient(180deg,#020108,#05041A)}
 .bg i[data-p=morning]{background:radial-gradient(66% 38% at 50% 47%,#FFC9A0 0,transparent 100%),linear-gradient(180deg,#FFF7EE,#FFE4D2)}
+.weather-layer{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none;opacity:0;transition:opacity .5s}
+.weather-layer.on{opacity:1}
+.weather-layer i{position:absolute;left:var(--x);top:-8%;display:block;opacity:0}
+.weather-layer.rain i{width:1.5px;height:18px;border-radius:99px;background:linear-gradient(180deg,rgba(190,205,255,0),rgba(190,205,255,.72));animation:weatherRain var(--d) linear infinite;animation-delay:var(--delay)}
+.weather-layer.snow i{width:5px;height:5px;border-radius:50%;background:rgba(235,230,255,.86);box-shadow:0 0 8px rgba(210,195,255,.65);animation:weatherSnow var(--d) linear infinite;animation-delay:var(--delay)}
+@keyframes weatherRain{0%{transform:translate3d(0,-10%,0);opacity:0}12%{opacity:.7}100%{transform:translate3d(-28px,115vh,0);opacity:0}}
+@keyframes weatherSnow{0%{transform:translate3d(0,-10%,0) rotate(0);opacity:0}15%{opacity:.8}50%{transform:translate3d(18px,55vh,0) rotate(180deg)}100%{transform:translate3d(-12px,110vh,0) rotate(360deg);opacity:0}}
 
 .demo{width:316px;max-height:100%;overflow:auto;padding:4px 2px;display:flex;flex-direction:column;gap:14px;color:#F4F0FF}
 .demo h1{font:700 26px/1.15 var(--display)}
@@ -87,7 +94,7 @@ h1,h2,h3,p{margin:0;text-wrap:balance}
 </style>
 <div class="stage">
   <main class="phone t-dark" id="phone" data-phase="onb">
-    <div class="bg" aria-hidden="true"><i data-p="onb" class="on"></i><i data-p="evening"></i><i data-p="prep"></i><i data-p="nag"></i><i data-p="night"></i><i data-p="morning"></i></div>
+    <div class="bg" aria-hidden="true"><i data-p="onb" class="on"></i><i data-p="evening"></i><i data-p="prep"></i><i data-p="nag"></i><i data-p="night"></i><i data-p="morning"></i></div><div class="weather-layer" id="weather" aria-hidden="true"><i style="--x:7%;--d:5.0s;--delay:-0.00s"></i><i style="--x:36%;--d:5.8s;--delay:-0.47s"></i><i style="--x:65%;--d:6.6s;--delay:-0.94s"></i><i style="--x:94%;--d:7.4s;--delay:-1.41s"></i><i style="--x:32%;--d:8.2s;--delay:-1.88s"></i><i style="--x:61%;--d:5.0s;--delay:-2.35s"></i><i style="--x:90%;--d:5.8s;--delay:-2.82s"></i><i style="--x:28%;--d:6.6s;--delay:-3.29s"></i><i style="--x:57%;--d:7.4s;--delay:-3.76s"></i><i style="--x:86%;--d:8.2s;--delay:-4.23s"></i><i style="--x:24%;--d:5.0s;--delay:-4.70s"></i><i style="--x:53%;--d:5.8s;--delay:-5.17s"></i><i style="--x:82%;--d:6.6s;--delay:-5.64s"></i><i style="--x:20%;--d:7.4s;--delay:-0.11s"></i><i style="--x:49%;--d:8.2s;--delay:-0.58s"></i><i style="--x:78%;--d:5.0s;--delay:-1.05s"></i><i style="--x:16%;--d:5.8s;--delay:-1.52s"></i><i style="--x:45%;--d:6.6s;--delay:-1.99s"></i></div>
 
 <style>
 /* ── 바미 ── */
@@ -708,6 +715,8 @@ button.cl__t:active .ck{transform:scale(.86)}
     </div>
     <h2>시간대</h2>
     <div class="demo__chips" id="dPresets"></div>
+    <h2>날씨 (바미가 자는 저녁 배경에 내려요)</h2>
+    <div class="demo__chips" id="dWeather"></div>
     <h2>화면 바로가기</h2>
     <div class="demo__chips" id="dGo"></div>
     <div class="demo__row"><button class="dbtn" id="dReset">온보딩부터 다시</button><button class="dbtn" id="dMute">소리 끄기</button></div>
@@ -779,7 +788,7 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch
 
 /* 실행 중에만 유지되는 상태 */
 const R = {
-  s: toS(20 * 60 + 40), sf: 0, play: null, speed: 10,
+  s: toS(20 * 60 + 40), sf: 0, play: null, speed: 10, weather: 'snow',
   asleepAt: null, nap: null, slept: 468, extra: 0,
   snoozeLeft: 2, snoozeUntil: -1,
   entrust: { laundry: false, grocery: false, worry: false, defer: false, memos: [] }, cards: [], undone: new Set(), moved: false,
@@ -1753,11 +1762,19 @@ document.addEventListener('click', e => {
 
 /* ═══════════ 12. 데모 조종판 ═══════════ */
 const PRESETS = [['18:32', '퇴근길', 1112], ['20:40', '저녁', 1240], ['23:10', '잘 준비', 1390], ['23:42', '조르기', 1422], ['03:10', '밤', 190], ['07:30', '아침', 450]];
+const WEATHER = [['clear', '맑음'], ['rain', '비'], ['snow', '눈']];
 const GO = [['onb', '온보딩'], ['coach', '첫 안내'], ['plan', '퇴근길 계획'], ['talk', '말로 맡기기'], ['talkText', '글로 맡기기'], ['why', '왜 지금이야?'], ['sleep', '잠들 모드'], ['sound', '소리 선택'], ['night', '밤 작업'], ['wake', '기상 알람'], ['morning', '아침 상세'], ['gift', '선물 상자'], ['weekly', '주간 리포트'], ['month', '월간 달력'], ['settings', '설정']];
 $('#dPresets').innerHTML = PRESETS.map(p => `<button class="dbtn" data-preset="${p[2]}"><b>${p[0]}</b>${p[1]}</button>`).join('');
+$('#dWeather').innerHTML = WEATHER.map(w => `<button class="dbtn" data-weather="${w[0]}">${w[1]}</button>`).join('');
 $('#dGo').innerHTML = GO.map(g => `<button class="dbtn" data-go="${g[0]}">${g[1]}</button>`).join('');
 const PH_NAME = { evening: '저녁 · 바미 자는 중', day: '낮 · 바미 자는 중', prep: '기상 신호 · 바미가 뒤집힌다', nag: '조르기', night: '밤 · 바미 일하는 중', morning: '아침 · 바미 퇴근' };
+function renderWeather() {
+  const layer = $('#weather'), visible = R.weather !== 'clear' && ['onb', 'evening'].includes(phoneEl.dataset.phase);
+  layer.className = `weather-layer ${R.weather} ${visible ? 'on' : ''}`;
+  $$('#dWeather [data-weather]').forEach(b => b.classList.toggle('on', b.dataset.weather === R.weather));
+}
 function renderDemo() {
+  renderWeather();
   $('#dClock').textContent = fmt(toM(R.s)); $('#dRange').value = R.s;
   $('#dPhase').textContent = S.onboarded ? PH_NAME[phase()] : '온보딩 중';
   $('#dPlay').textContent = R.play ? '❚❚ 멈춤' : '▶ 시간 흐르게'; $('#dPlay').classList.toggle('on', !!R.play);
@@ -1779,6 +1796,7 @@ $('#dSpeed').addEventListener('click', () => { R.speed = { 1: 10, 10: 30, 30: 1 
 $('#dNow').addEventListener('click', () => { const d = new Date(); jump(d.getHours() * 60 + d.getMinutes(), false); });
 $('#dReset').addEventListener('click', () => actions.resetAll());
 $('#dMute').addEventListener('click', () => playSound(false));
+$('#dWeather').addEventListener('click', e => { const b = e.target.closest('[data-weather]'); if (!b) return; R.weather = b.dataset.weather; renderWeather(); });
 $('#dPresets').addEventListener('click', e => { const b = e.target.closest('[data-preset]'); if (!b) return; const m = +b.dataset.preset; jump(m, m === 190); if (m === 1112) setTimeout(() => Layers.open('plan'), 350); closeDemo(); });
 $('#dGo').addEventListener('click', e => {
   const b = e.target.closest('[data-go]'); if (!b) return; const g = b.dataset.go; closeDemo();
